@@ -1,22 +1,26 @@
-# This workflow will triage pull requests and apply a label based on the
-# paths that are modified in the pull request.
-#
-# To use this workflow, you will need to set up a .github/labeler.yml
-# file with configuration.  For more information, see:
-# https://github.com/actions/labeler
-
-name: Labeler
-on: [pull_request_target]
+name: Org Standard Workflow
+on:
+  workflow_call: # 免费版跨仓库复用的核心触发器
 
 jobs:
-  label:
-
+  label-and-check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
-
+      issues: write
     steps:
-    - uses: actions/labeler@v4
-      with:
-        repo-token: "${{ secrets.GITHUB_TOKEN }}"
+      # 1. 拉取中央仓库的 labeler 规则文件
+      - uses: actions/checkout@v4
+        with:
+          repository: 'cicd2026/.github'
+          path: 'central-config'
+
+      # 2. 运行自动打标签
+      - uses: actions/labeler@v6
+        with:
+          configuration-path: 'central-config/.github/labeler.yml'
+
+      # 3. 如果后续还要加全组织统一的代码检查，直接往下追加 step 即可
+      - name: Run Org Checks
+        run: echo "正在执行组织统一规范检查..."
